@@ -867,8 +867,11 @@ W32kFollowDriverModes(
         if (Pdev == NULL || !(Changed & (1ULL << Display->Number)))
             continue;
         Mode = Display->Mode;
-        if (W32kQueryDriverMode(Pdev, &Mode))
-            Display->Mode = Mode;
+        if (!W32kQueryDriverMode(Pdev, &Mode))
+            continue;
+        Display->Mode = Mode;
+        /* The driver can have moved the surface it maps for the display, so even the active mode is set again */
+        Display->Force = TRUE;
     }
 }
 
